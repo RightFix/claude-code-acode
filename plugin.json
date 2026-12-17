@@ -1,0 +1,18 @@
+{
+  "$schema": "https://acode.app/schema/plugin/v0.1.0.json",
+  "id": "com.rightfix.claudecode",
+  "name": "Claude Code",
+  "main": "main.js",
+  "version": "0.1.0",
+  "repository": "https://github.com/RightFix/claude-code-acode.git",
+  "icon": "icon.png",
+  "license": "AGPL-3.0",
+  "keywords": ["claude", "claude code", "ai", "coding", "agent", "anthropic", "terminal"],
+  "price": 0,
+  "permissions": ["file:read", "terminal", "internet"],
+  "author": {
+    "name": "RightFix",
+    "email": "righteousnessude@gmail.com",
+    "github": "https://github.com/RightFix"
+  }
+}
