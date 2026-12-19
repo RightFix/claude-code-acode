@@ -3,7 +3,7 @@
   "id": "com.rightfix.claudecode",
   "name": "Claude Code",
   "main": "main.js",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "repository": "https://github.com/RightFix/claude-code-acode.git",
   "icon": "icon.png",
   "license": "AGPL-3.0",
@@ -26,5 +26,6 @@
     "name": "RightFix",
     "email": "righteousnessude@gmail.com",
     "github": "https://github.com/RightFix"
-  }
+  },
+  "description": "Install and use Claude Code inside Acode with the official installer."
 }

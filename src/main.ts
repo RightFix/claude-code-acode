@@ -1,7 +1,6 @@
 import plugin from '../plugin.json';
-import { ClaudeInstaller, getExecutor, selectInstallCommand, PATH_EXPORT_COMMAND, buildVersionCommand, buildDiagnosticsCommand, type InstallMode } from './installer';
+import { ClaudeInstaller, getExecutor, type InstallMode, INSTALL_COMMAND, DIAGNOSE_COMMAND, UNINSTALL_COMMAND, buildRunCommand } from './installer';
 import { InstallPageUI, type PageLike, type ActionStackLike } from './ui/installPage';
-import { buildRunCommand } from './runtime';
 import {
   createSettingsList,
   getEnvironmentLines,
@@ -136,10 +135,10 @@ class ClaudeCodePlugin {
         Terminal?: { isInstalled?: () => Promise<boolean> };
       }).Terminal;
       if (native?.isInstalled && await native.isInstalled()) return;
-      const term = await terminal.create({ name: 'OpenCode Environment' });
+      const term = await terminal.create({ name: 'Claude Code Environment' });
       if (terminal.close) await terminal.close(term.id);
     } catch (e) {
-      console.warn('OpenCode: terminal environment check failed', e);
+      console.warn('Claude Code: terminal environment check failed', e);
     }
   }
 
@@ -301,7 +300,7 @@ class ClaudeCodePlugin {
     this.autoInstalled = true;
     try {
       if (await this.installer.getInstalledVersion().catch(() => null)) return;
-      const confirmed = await confirm('Welcome!', 'Claude Code is not installed. Install it now with npm?');
+      const confirmed = await confirm('Welcome!', 'Claude Code is not installed. Install it now with the official installer?');
       if (!confirmed) {
         toast?.('Claude Code install skipped. Use Claude Code: Install anytime.');
         return;
@@ -331,7 +330,7 @@ class ClaudeCodePlugin {
 
   async installClaude(): Promise<void> {
     try {
-      const confirmed = await confirm('Install Claude Code?', 'This installs Alpine dependencies and the @anthropic-ai/claude-code npm package. Requires internet.');
+      const confirmed = await confirm('Install Claude Code?', 'This downloads and installs Claude Code with its official installer. Requires internet.');
       if (!confirmed) return;
       await this.showInstaller('install');
     } catch (error) {
@@ -346,7 +345,7 @@ class ClaudeCodePlugin {
         alert('Claude Code', `Installed version: ${version}`);
         return;
       }
-      const confirmed = await confirm('Claude Code is not installed', 'Install it now with npm?');
+      const confirmed = await confirm('Claude Code is not installed', 'Install it now?');
       if (confirmed) await this.showInstaller('install');
     } catch (error) {
       toast?.('Error: ' + String(error));
@@ -355,7 +354,7 @@ class ClaudeCodePlugin {
 
   async updateClaude(): Promise<void> {
     try {
-      const confirmed = await confirm('Update Claude Code?', 'This runs npm install -g @anthropic-ai/claude-code@latest.');
+      const confirmed = await confirm('Update Claude Code?', 'This re-runs the official Claude Code installer.');
       if (!confirmed) return;
       await this.showInstaller('update');
     } catch (error) {
@@ -366,7 +365,7 @@ class ClaudeCodePlugin {
   async uninstallClaude(): Promise<void> {
     let confirmed: boolean;
     try {
-      confirmed = await confirm('Uninstall Claude Code?', 'This removes the global npm package.');
+      confirmed = await confirm('Uninstall Claude Code?', 'This removes the claude command from your PATH. Other Claude Code files may remain.');
     } catch {
       return;
     }
@@ -454,13 +453,8 @@ class ClaudeCodePlugin {
   private async installViaTerminal(): Promise<void> {
     try {
       const term = await terminal.create({ name: 'Install Claude Code' });
-      await terminal.write(term.id, 'apk add --no-cache bash curl libgcc libstdc++ ripgrep nodejs npm\r\n');
-      await terminal.write(
-        term.id,
-        'npm install -g --loglevel verbose --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code@latest || npm install -g --loglevel verbose @anthropic-ai/claude-code@latest\r\n',
-      );
-      await terminal.write(term.id, `${PATH_EXPORT_COMMAND}\r\n`);
-      await terminal.write(term.id, `${buildVersionCommand('claude')}\r\n`);
+      await terminal.write(term.id, `${INSTALL_COMMAND}\r\n`);
+      await terminal.write(term.id, `${buildRunCommand('--version')}\r\n`);
       toast?.('Installing Claude Code in terminal…');
     } catch (error) {
       toast?.('Error: ' + String(error));
@@ -470,7 +464,7 @@ class ClaudeCodePlugin {
   private async uninstallViaTerminal(): Promise<void> {
     try {
       const term = await terminal.create({ name: 'Uninstall Claude Code' });
-      await terminal.write(term.id, 'npm uninstall -g @anthropic-ai/claude-code\r\n');
+      await terminal.write(term.id, `${UNINSTALL_COMMAND}\r\n`);
       toast?.('Uninstalling Claude Code in terminal…');
     } catch (error) {
       toast?.('Uninstall failed: ' + String(error));
@@ -478,16 +472,13 @@ class ClaudeCodePlugin {
   }
 
   private async terminalPrefix(): Promise<string[]> {
-    return [
-      PATH_EXPORT_COMMAND,
-      ...(await getEnvironmentLines(pluginContext)),
-    ];
+    return [...(await getEnvironmentLines(pluginContext))];
   }
 
   async openClaude(): Promise<void> {
     const version = await this.installer.getInstalledVersion().catch(() => null);
     if (!version) {
-      const confirmed = await confirm('Claude Code is not installed', 'Install it now with npm?');
+      const confirmed = await confirm('Claude Code is not installed', 'Install it now?');
       if (confirmed) await this.showInstaller('install');
       return;
     }
@@ -496,7 +487,7 @@ class ClaudeCodePlugin {
       for (const line of await this.terminalPrefix()) await terminal.write(term.id, `${line}\r\n`);
       const cwd = this.getProjectDir();
       if (cwd) await terminal.write(term.id, `cd "${cwd}"\r\n`);
-      await terminal.write(term.id, `${buildRunCommand('claude', '')}\r\n`);
+      await terminal.write(term.id, `${buildRunCommand('')}\r\n`);
     } catch (error) {
       alert('Error', String(error));
     }
@@ -511,7 +502,7 @@ class ClaudeCodePlugin {
     try {
       const term = await terminal.create({ name: 'Claude Code Doctor' });
       for (const line of await this.terminalPrefix()) await terminal.write(term.id, `${line}\r\n`);
-      await terminal.write(term.id, `${buildRunCommand('claude', 'doctor')}\r\n`);
+      await terminal.write(term.id, `${buildRunCommand('doctor')}\r\n`);
     } catch (error) {
       alert('Error', String(error));
     }
@@ -520,7 +511,7 @@ class ClaudeCodePlugin {
   async runDiagnostics(): Promise<void> {
     try {
       const term = await terminal.create({ name: 'Claude Code Diagnose' });
-      await terminal.write(term.id, `${buildDiagnosticsCommand('claude')}\r\n`);
+      await terminal.write(term.id, `${DIAGNOSE_COMMAND}\r\n`);
       toast?.('Claude Code diagnostics opened');
     } catch (error) {
       alert('Error', String(error));
@@ -573,4 +564,3 @@ if (win.acode) {
   });
 }
 
-export { selectInstallCommand };

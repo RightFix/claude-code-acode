@@ -24,8 +24,8 @@ export interface InstallPageCallbacks {
 
 const PHASE_LABELS: Record<InstallPhase, string> = {
   preparing: 'Preparing…',
-  'installing-deps': 'Installing Alpine dependencies…',
-  'installing-claude': 'Installing Claude Code with npm…',
+  'installing-deps': 'Downloading Claude Code…',
+  'installing-claude': 'Installing Claude Code with the official installer…',
   verifying: 'Verifying…',
   uninstalling: 'Uninstalling…',
   done: 'Complete',

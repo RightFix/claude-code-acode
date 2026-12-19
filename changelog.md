@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Replace npm-based installation with the official Claude Code installer (`curl -fsSL https://claude.ai/install.sh | bash`).
+- Use plain `claude` commands (no PATH guessing, no OS-specific paths).
+- Clear errors for missing curl/bash, installer failure, and post-install verification failure.
+- Diagnostics report `command -v`, `HOME`, and `PATH` only.
+
 ## 0.1.3
 
 - Fix verification when Node/npm are installed but not discoverable on PATH.

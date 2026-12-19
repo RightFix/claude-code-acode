@@ -1,63 +1,55 @@
 # Claude Code for Acode
 
-Install and launch [Claude Code](https://code.claude.com) inside Acode's built-in Alpine terminal.
+A plugin to install and launch [Claude Code](https://claude.ai/code) inside Acode's terminal.
 
 ## Features
 
-- npm-based installation of `@anthropic-ai/claude-code`
-- Secure API key/provider settings stored with Acode's encrypted plugin context
-- Environment variables injected into the Claude Code terminal session
-- Install/update/uninstall/version/doctor commands
-- Side button to launch Claude Code in the active project directory
-- Live install log page with cancel/retry
+- Official installer: downloads and installs Claude Code via `curl -fsSL https://claude.ai/install.sh | bash`
+- Terminal TUI launch in the active project directory
+- Secure plugin settings for API keys and common Claude Code environment variables
+- Install/update/uninstall and diagnostics commands
 
 ## Installation
 
-1. Open **Settings > Plugins**
-2. Search for **Claude Code**
-3. Tap **Install**
-
-## API Keys and Providers
-
-Go to **Settings > Plugins > Claude Code** to configure:
-
-- Anthropic API key
-- Anthropic auth token
-- Anthropic base URL
-- AWS Bedrock credentials
-- Three custom `NAME=value` environment slots
-
-Values are stored with Acode's encrypted plugin secret storage, not in plain settings or local storage. Leave a field blank and confirm to clear it.
-
-When Claude Code starts, saved values are exported into the terminal before `claude` runs.
+1. Download `dist.zip` from [Releases](https://github.com/RightFix/claude-code-acode/releases).
+2. In Acode: **Settings > Plugins > Add Plugin**.
+3. Select `dist.zip` and confirm.
 
 ## Usage
 
-### Commands
-
-- `Claude Code: Open` - open Claude Code in the current project directory
+**Commands** (Command Palette):
+- `Claude Code: Open` - open Claude Code in a terminal
 - `Claude Code: Doctor` - run `claude doctor`
+- `Claude Code: Diagnose Install` - show curl/command/PATH diagnostics
 - `Claude Code: Check Version` - show the installed version
-- `Claude Code: Install` - install Alpine dependencies and the npm package
-- `Claude Code: Update` - update to the latest npm release
-- `Claude Code: Uninstall` - remove the global npm package
-- `Claude Code: Show Menu` - open the action menu
-- `Claude Code: Diagnose Install` - show Node/npm/PATH/binary diagnostics
+- `Claude Code: Install` - run the official installer
+- `Claude Code: Update` - re-run the official installer
+- `Claude Code: Uninstall` - remove the claude command
 
-### Getting Started
+## Settings
 
-1. Install the plugin
-2. Open plugin settings and add your API key/provider credentials
-3. Open a project folder in Acode
-4. Tap the side button or run `Claude Code: Open`
-5. Authenticate in the terminal if your provider requires it
+Open Acode plugin settings for Claude Code to configure:
+- `ANTHROPIC_API_KEY` / `ANTHROPIC_AUTH_TOKEN` (optional; stored encrypted)
+- `ANTHROPIC_BASE_URL` / custom model names (optional)
+- `CLAUDE_CODE_USE_BEDROCK`, `CLAUDE_CODE_USE_VERTEX`, `CLAUDE_CODE_USE_FOUNDRY` (optional)
 
-## Requirements
+Only set what you need. Claude subscription login can work without an API key.
 
-- Acode with terminal/Executor support
-- Internet connection for installation and AI providers
-- Alpine dependencies are installed automatically when missing
+## How It Works
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+The installer places `claude` on your PATH. The plugin then runs `claude` in an Acode terminal session.
+
+## Development
+
+```bash
+npm install
+npm run build
+```
 
 ## License
 
-AGPL-3.0
+AGPL-3.0 - see [LICENSE](LICENSE).
