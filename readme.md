@@ -42,6 +42,7 @@ When Claude Code starts, saved values are exported into the terminal before `cla
 - `Claude Code: Update` - update to the latest npm release
 - `Claude Code: Uninstall` - remove the global npm package
 - `Claude Code: Show Menu` - open the action menu
+- `Claude Code: Diagnose Install` - show Node/npm/PATH/binary diagnostics
 
 ### Getting Started
 

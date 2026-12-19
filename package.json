@@ -1,6 +1,6 @@
 {
   "name": "claude-code-acode",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Install and launch Claude Code in Acode's Alpine terminal",
   "main": "src/main.ts",
   "repository": "https://github.com/RightFix/claude-code-acode.git",

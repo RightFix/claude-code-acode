@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- Fix install verification and terminal launch when npm global bin is not on PATH.
+- Resolve binary paths using `npm prefix -g` with `~/.local/bin` fallback.
+- Add `Claude Code: Diagnose Install` command and include diagnostics in verification errors.
+
 ## 0.1.0
 
 - Initial release.

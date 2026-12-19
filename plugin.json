@@ -3,13 +3,25 @@
   "id": "com.rightfix.claudecode",
   "name": "Claude Code",
   "main": "main.js",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "repository": "https://github.com/RightFix/claude-code-acode.git",
   "icon": "icon.png",
   "license": "AGPL-3.0",
-  "keywords": ["claude", "claude code", "ai", "coding", "agent", "anthropic", "terminal"],
+  "keywords": [
+    "claude",
+    "claude code",
+    "ai",
+    "coding",
+    "agent",
+    "anthropic",
+    "terminal"
+  ],
   "price": 0,
-  "permissions": ["file:read", "terminal", "internet"],
+  "permissions": [
+    "file:read",
+    "terminal",
+    "internet"
+  ],
   "author": {
     "name": "RightFix",
     "email": "righteousnessude@gmail.com",

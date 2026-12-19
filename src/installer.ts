@@ -42,8 +42,41 @@ class CancelledError extends Error {}
 export const INSTALL_DEPS_COMMAND =
   'apk add --no-cache --verbose bash curl libgcc libstdc++ ripgrep nodejs npm';
 export const NPM_ALLOW_SCRIPTS_MIN_VERSION = '11.16.0';
-export const CHECK_COMMAND =
-  'command -v claude >/dev/null 2>&1 && claude --version 2>/dev/null | head -n 1';
+export const NPM_PATH_COMMAND = [
+  'PREFIX="$(npm prefix -g 2>/dev/null)"',
+  'ROOT="$(npm root -g 2>/dev/null)"',
+  'if [ -z "$PREFIX" ] && [ -n "$ROOT" ]; then PREFIX="$(dirname "$(dirname "$ROOT")")"; fi',
+  '[ -n "$PREFIX" ] || PREFIX=/usr',
+  'BIN_DIR="$PREFIX/bin"',
+].join('\n');
+
+export const PATH_EXPORT_COMMAND = `${NPM_PATH_COMMAND}\nexport PATH="$HOME/.local/bin:$BIN_DIR:$PATH"`;
+
+export function buildVersionCommand(binary: string): string {
+  return `${NPM_PATH_COMMAND}
+if [ -x "$HOME/.local/bin/${binary}" ]; then
+  "$HOME/.local/bin/${binary}" --version 2>/dev/null | head -n 1
+elif [ -x "$BIN_DIR/${binary}" ]; then
+  "$BIN_DIR/${binary}" --version 2>/dev/null | head -n 1
+elif command -v "${binary}" >/dev/null 2>&1; then
+  "${binary}" --version 2>/dev/null | head -n 1
+fi`;
+}
+
+export function buildDiagnosticsCommand(binary: string): string {
+  return `echo "node: $(node --version 2>&1)"
+echo "npm: $(npm --version 2>&1)"
+echo "npm prefix: $(npm prefix -g 2>&1)"
+echo "npm root: $(npm root -g 2>&1)"
+echo "PATH: $PATH"
+echo "which ${binary}: $(command -v ${binary} 2>/dev/null || echo not-found)"
+${NPM_PATH_COMMAND}
+echo "global bin: $BIN_DIR"
+ls -l "$BIN_DIR/${binary}" 2>&1 || true
+if [ -x "$BIN_DIR/${binary}" ]; then "$BIN_DIR/${binary}" --version 2>&1 | head -n 5; fi`;
+}
+
+export const CHECK_COMMAND = buildVersionCommand('claude');
 const INSTALL_TIMEOUT_MS = 15 * 60 * 1000;
 
 export function getExecutor(): ExecutorLike | null {
@@ -100,6 +133,16 @@ export class ClaudeInstaller {
     }
   }
 
+  async getDiagnostics(): Promise<string> {
+    const executor = getExecutor();
+    if (!executor) return 'Executor unavailable';
+    try {
+      return String(await executor.execute(buildDiagnosticsCommand('claude'), true) ?? '');
+    } catch (e) {
+      return e instanceof Error ? e.message : String(e);
+    }
+  }
+
   async cancel(): Promise<void> {
     this.cancelRequested = true;
     if (!this.uuid) return;
@@ -148,7 +191,10 @@ export class ClaudeInstaller {
 
       progress('verifying', 'Checking the installed CLI…');
       const version = await this.getInstalledVersion();
-      if (!version) throw new Error('Claude Code installed but `claude --version` could not be verified.');
+      if (!version) {
+        const diagnostics = await this.getDiagnostics();
+        throw new Error(`Claude Code installed but \`claude --version\` could not be verified.\n${diagnostics}`);
+      }
       return { success: true, version };
     } catch (e) {
       if (e instanceof CancelledError || this.cancelRequested) {

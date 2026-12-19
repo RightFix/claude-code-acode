@@ -1,5 +1,5 @@
 import plugin from '../plugin.json';
-import { ClaudeInstaller, getExecutor, selectInstallCommand, type InstallMode } from './installer';
+import { ClaudeInstaller, getExecutor, selectInstallCommand, PATH_EXPORT_COMMAND, buildVersionCommand, buildDiagnosticsCommand, type InstallMode } from './installer';
 import { InstallPageUI, type PageLike, type ActionStackLike } from './ui/installPage';
 import {
   createSettingsList,
@@ -266,6 +266,7 @@ class ClaudeCodePlugin {
     this.registeredCommands = [
       { name: 'claude-open', description: 'Claude Code: Open', exec: () => this.openClaude() },
       { name: 'claude-doctor', description: 'Claude Code: Doctor', exec: () => this.runDoctor() },
+      { name: 'claude-diagnose', description: 'Claude Code: Diagnose Install', exec: () => this.runDiagnostics() },
       { name: 'claude-install', description: 'Claude Code: Install', exec: () => this.installClaude() },
       { name: 'claude-version', description: 'Claude Code: Check Version', exec: () => this.checkVersion() },
       { name: 'claude-update', description: 'Claude Code: Update', exec: () => this.updateClaude() },
@@ -296,13 +297,14 @@ class ClaudeCodePlugin {
   }
 
   async showMenu(): Promise<void> {
-    const options = ['Open Claude Code', 'Doctor', 'Check version', 'Install', 'Update', 'Uninstall'];
+    const options = ['Open Claude Code', 'Doctor', 'Diagnose install', 'Check version', 'Install', 'Update', 'Uninstall'];
     try {
       const action = await select('Claude Code Menu', options);
       if (!action) return;
       switch (action) {
         case 'Open Claude Code': await this.openClaude(); break;
         case 'Doctor': await this.runDoctor(); break;
+        case 'Diagnose install': await this.runDiagnostics(); break;
         case 'Check version': await this.checkVersion(); break;
         case 'Install': await this.installClaude(); break;
         case 'Update': await this.updateClaude(); break;
@@ -441,7 +443,8 @@ class ClaudeCodePlugin {
         term.id,
         'npm install -g --loglevel verbose --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code@latest || npm install -g --loglevel verbose @anthropic-ai/claude-code@latest\r\n',
       );
-      await terminal.write(term.id, 'claude --version\r\n');
+      await terminal.write(term.id, `${PATH_EXPORT_COMMAND}\r\n`);
+      await terminal.write(term.id, `${buildVersionCommand('claude')}\r\n`);
       toast?.('Installing Claude Code in terminal…');
     } catch (error) {
       toast?.('Error: ' + String(error));
@@ -460,8 +463,7 @@ class ClaudeCodePlugin {
 
   private async terminalPrefix(): Promise<string[]> {
     return [
-      'export PATH="$(npm root -g)/../bin:$PATH"',
-      'export USE_BUILTIN_RIPGREP=0',
+      PATH_EXPORT_COMMAND,
       ...(await getEnvironmentLines(pluginContext)),
     ];
   }
@@ -494,6 +496,16 @@ class ClaudeCodePlugin {
       const term = await terminal.create({ name: 'Claude Code Doctor' });
       for (const line of await this.terminalPrefix()) await terminal.write(term.id, `${line}\r\n`);
       await terminal.write(term.id, 'claude doctor\r\n');
+    } catch (error) {
+      alert('Error', String(error));
+    }
+  }
+
+  async runDiagnostics(): Promise<void> {
+    try {
+      const term = await terminal.create({ name: 'Claude Code Diagnose' });
+      await terminal.write(term.id, `${buildDiagnosticsCommand('claude')}\r\n`);
+      toast?.('Claude Code diagnostics opened');
     } catch (error) {
       alert('Error', String(error));
     }
