@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2
+
+- Verify both Node.js and npm before skipping Alpine dependency installation.
+- Install `nodejs` and `npm` when either is missing, then re-check before npm install.
+- Ensure the Alpine terminal environment is ready before running Executor commands.
+- Include Node/npm diagnostics when runtime verification fails.
+
 ## 0.1.1
 
 - Fix install verification and terminal launch when npm global bin is not on PATH.

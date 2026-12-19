@@ -39,8 +39,9 @@ interface ExecutorLike {
 
 class CancelledError extends Error {}
 
-export const INSTALL_DEPS_COMMAND =
-  'apk add --no-cache --verbose bash curl libgcc libstdc++ ripgrep nodejs npm';
+export const RUNTIME_CHECK_COMMAND =
+  'if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then npm -v; else false; fi';
+export const INSTALL_DEPS_COMMAND = 'apk add --no-cache nodejs npm';
 export const NPM_ALLOW_SCRIPTS_MIN_VERSION = '11.16.0';
 export const NPM_PATH_COMMAND = [
   'PREFIX="$(npm prefix -g 2>/dev/null)"',
@@ -172,18 +173,25 @@ export class ClaudeInstaller {
     };
 
     try {
-      progress('preparing', 'Checking the Alpine runtime…');
+      progress('preparing', 'Checking Node.js and npm…');
       let npmVersion = '';
       try {
-        npmVersion = lastLine(
-          await executor.execute(
-            'command -v npm >/dev/null 2>&1 && command -v bash >/dev/null 2>&1 && command -v curl >/dev/null 2>&1 && npm -v',
-            true,
-          ),
-        );
+        npmVersion = lastLine(await executor.execute(RUNTIME_CHECK_COMMAND, true));
       } catch {
+        npmVersion = '';
+      }
+      if (!npmVersion) {
         await this.stream(executor, INSTALL_DEPS_COMMAND, 'installing-deps', handlers);
-        npmVersion = lastLine(await executor.execute('npm -v', true));
+        progress('preparing', 'Re-checking Node.js and npm…');
+        try {
+          npmVersion = lastLine(await executor.execute(RUNTIME_CHECK_COMMAND, true));
+        } catch {
+          npmVersion = '';
+        }
+        if (!npmVersion) {
+          const diagnostics = await this.getDiagnostics();
+          throw new Error(`Node.js and npm could not be verified after installing dependencies.\n${diagnostics}`);
+        }
       }
 
       const command = selectInstallCommand(npmVersion);

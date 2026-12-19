@@ -28,6 +28,7 @@ interface Terminal {
 interface TerminalModule {
   create(options: { name: string }): Promise<Terminal>;
   write(id: string, content: string): Promise<void>;
+  close?(id: string): Promise<void>;
 }
 
 interface AcodeCommand {
@@ -123,8 +124,22 @@ class ClaudeCodePlugin {
     this.registerCommands();
     this.installPage = this.createInstallPage();
     this.setupSideButton();
+    await this.ensureTerminalEnvironment();
 
     if (firstInit) void this.autoInstall();
+  }
+
+  private async ensureTerminalEnvironment(): Promise<void> {
+    try {
+      const native = (globalThis as unknown as {
+        Terminal?: { isInstalled?: () => Promise<boolean> };
+      }).Terminal;
+      if (native?.isInstalled && await native.isInstalled()) return;
+      const term = await terminal.create({ name: 'OpenCode Environment' });
+      if (terminal.close) await terminal.close(term.id);
+    } catch (e) {
+      console.warn('OpenCode: terminal environment check failed', e);
+    }
   }
 
   private getDirectory(filePath: string): string | null {
