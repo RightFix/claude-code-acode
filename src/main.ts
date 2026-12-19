@@ -3,7 +3,6 @@ import { ClaudeInstaller, getExecutor, type InstallMode, INSTALL_COMMAND, DIAGNO
 import { InstallPageUI, type PageLike, type ActionStackLike } from './ui/installPage';
 import {
   createSettingsList,
-  getEnvironmentLines,
   saveSetting,
   type PluginContext,
   type PluginSettings,
@@ -471,10 +470,6 @@ class ClaudeCodePlugin {
     }
   }
 
-  private async terminalPrefix(): Promise<string[]> {
-    return [...(await getEnvironmentLines(pluginContext))];
-  }
-
   async openClaude(): Promise<void> {
     const version = await this.installer.getInstalledVersion().catch(() => null);
     if (!version) {
@@ -484,7 +479,6 @@ class ClaudeCodePlugin {
     }
     try {
       const term = await terminal.create({ name: 'Claude Code' });
-      for (const line of await this.terminalPrefix()) await terminal.write(term.id, `${line}\r\n`);
       const cwd = this.getProjectDir();
       if (cwd) await terminal.write(term.id, `cd "${cwd}"\r\n`);
       await terminal.write(term.id, `${buildRunCommand('')}\r\n`);
@@ -501,7 +495,6 @@ class ClaudeCodePlugin {
     }
     try {
       const term = await terminal.create({ name: 'Claude Code Doctor' });
-      for (const line of await this.terminalPrefix()) await terminal.write(term.id, `${line}\r\n`);
       await terminal.write(term.id, `${buildRunCommand('doctor')}\r\n`);
     } catch (error) {
       alert('Error', String(error));

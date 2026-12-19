@@ -101,27 +101,6 @@ function parseCustomEnv(value: string): { name: string; value: string } | null {
   return { name: match[1], value: match[2] };
 }
 
-export async function getEnvironmentLines(ctx: PluginContext | null): Promise<string[]> {
-  if (!ctx) return [];
-  const lines: string[] = [];
-  for (const key of ENV_SETTING_KEYS) {
-    let value = '';
-    try {
-      value = String(await ctx.getSecret(key, '') ?? '').trim();
-    } catch {
-      value = '';
-    }
-    if (!value) continue;
-    if (key.startsWith('CUSTOM_ENV_')) {
-      const parsed = parseCustomEnv(value);
-      if (parsed) lines.push(`export ${parsed.name}=${quoteShell(parsed.value)}`);
-      continue;
-    }
-    lines.push(`export ${key}=${quoteShell(value)}`);
-  }
-  return lines;
-}
-
 export async function saveSetting(ctx: PluginContext | null, key: string, value: unknown): Promise<boolean> {
   if (!ctx) return false;
   const text = typeof value === 'string' ? value.trim() : '';

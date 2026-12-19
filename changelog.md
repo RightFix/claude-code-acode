@@ -6,6 +6,7 @@
 - Use plain `claude` commands (no PATH guessing, no OS-specific paths).
 - Clear errors for missing curl/bash, installer failure, and post-install verification failure.
 - Diagnostics report `command -v`, `HOME`, and `PATH` only.
+- Remove leftover terminal environment export lines from terminal-launched commands.
 
 ## 0.1.3
 
