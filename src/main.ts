@@ -1,6 +1,7 @@
 import plugin from '../plugin.json';
 import { ClaudeInstaller, getExecutor, selectInstallCommand, PATH_EXPORT_COMMAND, buildVersionCommand, buildDiagnosticsCommand, type InstallMode } from './installer';
 import { InstallPageUI, type PageLike, type ActionStackLike } from './ui/installPage';
+import { buildRunCommand } from './runtime';
 import {
   createSettingsList,
   getEnvironmentLines,
@@ -495,7 +496,7 @@ class ClaudeCodePlugin {
       for (const line of await this.terminalPrefix()) await terminal.write(term.id, `${line}\r\n`);
       const cwd = this.getProjectDir();
       if (cwd) await terminal.write(term.id, `cd "${cwd}"\r\n`);
-      await terminal.write(term.id, 'claude\r\n');
+      await terminal.write(term.id, `${buildRunCommand('claude', '')}\r\n`);
     } catch (error) {
       alert('Error', String(error));
     }
@@ -510,7 +511,7 @@ class ClaudeCodePlugin {
     try {
       const term = await terminal.create({ name: 'Claude Code Doctor' });
       for (const line of await this.terminalPrefix()) await terminal.write(term.id, `${line}\r\n`);
-      await terminal.write(term.id, 'claude doctor\r\n');
+      await terminal.write(term.id, `${buildRunCommand('claude', 'doctor')}\r\n`);
     } catch (error) {
       alert('Error', String(error));
     }

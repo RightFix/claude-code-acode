@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+- Fix verification when Node/npm are installed but not discoverable on PATH.
+- Locate Node, npm, and the CLI from absolute candidate paths and apk package metadata.
+- Improve Diagnose Install output.
+
 ## 0.1.2
 
 - Verify both Node.js and npm before skipping Alpine dependency installation.
