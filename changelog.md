@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Bump version for the terminal-cleanup fix commit.
+- Remove leftover terminal environment export lines from terminal-launched commands.
+
 ## 0.2.0
 
 - Replace npm-based installation with the official Claude Code installer (`curl -fsSL https://claude.ai/install.sh | bash`).
