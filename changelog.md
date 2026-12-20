@@ -1,4 +1,7 @@
 # Changelog
+## 0.2.2
+- Stable version with all bugs resolved.
+- Uses the terminal write for all calls and usage.
 
 ## 0.2.1
 
