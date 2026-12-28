@@ -166,7 +166,7 @@ class ClaudePlugin {
     }) => { show: () => void; hide: () => void };
 
     this.sideBtn = SideButton({
-      text: 'Claude Code',
+      text: 'Claude',
       icon: 'claude-icon',
       onclick: () => this.showclaudeMenu(),
       backgroundColor: '#D97757',
@@ -201,7 +201,7 @@ class ClaudePlugin {
         return;
       }
       const term = await terminal.create({ name: 'Install claude' });
-      await terminal.write(term.id, 'curl -fsSL https://claude.ai/install.sh | bash\r\n');
+      await terminal.write(term.id, 'apk add curl && curl -fsSL https://claude.ai/install.sh | bash\r\n');
       await terminal.write(term.id, `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc \r\n`);
       await terminal.write(term.id, 'claude --version\r\n');
       await terminal.write(term.id, 'exit \r\n');
@@ -215,7 +215,7 @@ class ClaudePlugin {
   async installclaude(): Promise<void> {
     try {
       const term = await terminal.create({ name: 'Install claude' });
-      await terminal.write(term.id, 'curl -fsSL https://claude.ai/install.sh | bash\r\n');
+      await terminal.write(term.id, 'apk add curl && curl -fsSL https://claude.ai/install.sh | bash\r\n');
       await terminal.write(term.id, `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc \r\n`);
       await terminal.write(term.id, 'claude --version\r\n');
       await terminal.write(term.id, 'exit \r\n');

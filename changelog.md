@@ -1,4 +1,8 @@
 # Changelog
+## 0.2.3
+- Added a safety-net to install curl before the opencode package.
+
+
 ## 0.2.2
 - Stable version with all bugs resolved.
 - Uses the terminal write for all calls and usage.
